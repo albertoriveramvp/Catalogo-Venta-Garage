@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <meta name="description" content="Explora los productos disponibles en nuestra venta de garage.">
+    <title>Venta de Garage | Encuentra tu proximo hallazgo</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js?v=9" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Venta de Garage, inicio">
+        <span class="brand-mark" aria-hidden="true">VG</span>
+        <span class="brand-copy">
+          <strong>Venta de Garage</strong>
+          <small>Hallazgos para una nueva casa</small>
+        </span>
+      </a>
+      <div class="header-actions">
+        <span class="live-status"><span class="status-dot"></span><span id="catalogStatus">Conectando con el catalogo...</span></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> SEGUNDA VIDA, BUEN PRECIO</p>
+          <h1 id="heroTitle">Un buen hallazgo<br>esta mas cerca <em>de lo que crees.</em></h1>
+          <p class="hero-description">Muebles, tecnologia y favoritos para el hogar, listos para encontrar una nueva casa.</p>
+          <a class="hero-link" href="#catalogo">Explorar el catalogo <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-aside" aria-label="Resumen del catalogo">
+          <div class="hero-spark" aria-hidden="true">✳</div>
+          <p class="aside-label">PIEZAS CON HISTORIA</p>
+          <p class="aside-number" id="heroCount">--</p>
+          <p class="aside-caption">articulos en el catalogo</p>
+          <div class="aside-rule"></div>
+          <p class="aside-note">Revisa el estado y los detalles de cada producto antes de elegir.</p>
+        </div>
+        <span class="hero-orbit orbit-one" aria-hidden="true"></span>
+        <span class="hero-orbit orbit-two" aria-hidden="true"></span>
+      </section>
+
+      <section class="catalog-section" id="catalogo" aria-labelledby="catalogTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow section-eyebrow">EL CATALOGO</p>
+            <h2 id="catalogTitle">Encuentra tu proximo favorito</h2>
+          </div>
+          <p class="results-count" id="resultsCount" aria-live="polite">Cargando productos...</p>
+        </div>
+
+        <div class="catalog-tools">
+          <label class="search-box">
+            <span class="search-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Buscar productos</span>
+            <input id="searchInput" type="search" placeholder="Busca por nombre, detalle o categoria" autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <label class="sort-control">
+            <span>Ordenar:</span>
+            <select id="sortSelect" aria-label="Ordenar productos">
+              <option value="sheet">Orden del catalogo</option>
+              <option value="price-asc">Precio: menor a mayor</option>
+              <option value="price-desc">Precio: mayor a menor</option>
+              <option value="name">Nombre: A a Z</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="price-range" aria-label="Filtrar productos por rango de precios">
+          <div class="price-range-heading">
+            <strong>Rango de precio</strong>
+            <span>COP</span>
+          </div>
+          <div class="price-fields">
+            <label class="price-input">
+              <span>Desde</span>
+              <input id="minPrice" type="number" min="0" step="10000" inputmode="numeric" placeholder="Sin minimo">
+            </label>
+            <span class="price-range-separator" aria-hidden="true">—</span>
+            <label class="price-input">
+              <span>Hasta</span>
+              <input id="maxPrice" type="number" min="0" step="10000" inputmode="numeric" placeholder="Sin maximo">
+            </label>
+          </div>
+          <div class="range-slider">
+            <div class="range-slider-labels">
+              <span id="minPriceLabel">Sin minimo</span>
+              <span id="maxPriceLabel">Sin maximo</span>
+            </div>
+            <div class="dual-range">
+              <div class="range-track" aria-hidden="true"></div>
+              <div class="range-progress" id="rangeProgress" aria-hidden="true"></div>
+              <input id="minPriceSlider" type="range" min="0" max="0" value="0" step="1" aria-label="Precio minimo">
+              <input id="maxPriceSlider" type="range" min="0" max="0" value="0" step="1" aria-label="Precio maximo">
+            </div>
+          </div>
+          <button class="price-range-clear" id="clearPrice" type="button" aria-label="Limpiar rango de precios" title="Limpiar rango" hidden>&times;</button>
+          <p class="price-range-error" id="priceRangeError" aria-live="polite" hidden>Ingresa precios validos; el minimo debe ser menor o igual al maximo.</p>
+        </div>
+
+        <nav class="category-list" id="categoryList" aria-label="Filtrar por categoria"></nav>
+
+        <div class="product-grid" id="productGrid" aria-live="polite">
+          <div class="loading-card">
+            <span class="loader" aria-hidden="true"></span>
+            <p>Cargando productos desde CSV...</p>
+          </div>
+        </div>
+        <div class="empty-state" id="emptyState" hidden>
+          <span class="empty-icon" aria-hidden="true">⌕</span>
+          <h3>No encontramos ese hallazgo</h3>
+          <p>Prueba con otra busqueda o cambia la categoria seleccionada.</p>
+          <button class="text-button" id="clearFilters" type="button">Limpiar filtros</button>
+        </div>
+        <div class="error-state" id="errorState" hidden>
+          <h3>No pudimos cargar el catalogo</h3>
+          <p id="errorMessage">Revisa que el archivo CSV este disponible e intenta cargarlo de nuevo.</p>
+          <button class="text-button" id="retryLoad" type="button">Intentar de nuevo</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#">
+        <span class="brand-mark" aria-hidden="true">VG</span>
+        <span class="brand-copy"><strong>Venta de Garage</strong><small>Un hallazgo merece otra historia.</small></span>
+      </a>
+      <p>Catalogo actualizado desde CSV</p>
+    </footer>
+
+    <dialog class="product-dialog" id="productDialog" aria-labelledby="dialogTitle">
+      <button class="dialog-close" id="dialogClose" type="button" aria-label="Cerrar detalles">&times;</button>
+      <div class="dialog-content" id="dialogContent"></div>
+    </dialog>
+  </body>
+</html>
