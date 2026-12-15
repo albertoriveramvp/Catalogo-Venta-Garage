@@ -387,7 +387,8 @@
       elements.search.value = "";
       elements.sort.value = "sheet";
       clearPriceRange();
-      elements.heroCount.textContent = String(products.length).padStart(2, "0");
+      const availableCount = products.filter((product) => !isSold(product)).length;
+      elements.heroCount.textContent = String(availableCount).padStart(2, "0");
       setStatus("Catalogo cargado desde CSV", "live");
       render();
       return true;
