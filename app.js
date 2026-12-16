@@ -181,7 +181,7 @@
 
   function categoryCounts() {
     const counts = new Map();
-    for (const product of products) {
+    for (const product of products.filter((item) => !isSold(item))) {
       counts.set(product.category || "Sin categoria", (counts.get(product.category || "Sin categoria") ?? 0) + 1);
     }
     return counts;
@@ -189,9 +189,10 @@
 
   function renderCategories() {
     const counts = categoryCounts();
+    const availableCount = [...counts.values()].reduce((total, count) => total + count, 0);
     const categories = [...CATEGORY_ORDER.filter((category) => counts.has(category)),
       ...[...counts.keys()].filter((category) => category !== "Sin categoria" && !CATEGORY_ORDER.includes(category)).sort()];
-    const filters = [["Todos", products.length], ...categories.map((category) => [category, counts.get(category)])];
+    const filters = [["Todos", availableCount], ...categories.map((category) => [category, counts.get(category)])];
     elements.categories.innerHTML = filters.map(([category, count]) => `
       <button class="category-chip" type="button" data-category="${escapeHtml(category)}"
         aria-pressed="${selectedCategory === category}">
@@ -214,6 +215,7 @@
     if (invalidRange) return [];
 
     const filtered = products.filter((product) => {
+      if (isSold(product)) return false;
       const inCategory = selectedCategory === "Todos" || product.category === selectedCategory;
       const price = numericPrice(product.price);
       const inPriceRange = (minPrice === null && maxPrice === null) ||
@@ -315,6 +317,7 @@
     const whatsappMessage = [
       "Hola, estoy interesado en este producto:",
       `Producto: ${product.name}`,
+      `Precio: ${formatPrice(product.price)}`,
       `Descripcion: ${description}`
     ].join("\n");
     const whatsappUrl = `https://wa.me/573143826784?text=${encodeURIComponent(whatsappMessage)}`;
