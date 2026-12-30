@@ -69,6 +69,35 @@
     return amount === null ? "Precio por confirmar" : currency.format(amount);
   }
 
+  function discountPercent(product) {
+    const discount = numericPrice(product.discount);
+    return discount !== null && discount > 0 && discount <= 100 ? discount : 0;
+  }
+
+  function discountedPrice(product) {
+    const price = numericPrice(product.price);
+    return price === null ? null : Math.round(price * (100 - discountPercent(product)) / 100);
+  }
+
+  function priceMarkup(product, variant) {
+    const discount = discountPercent(product);
+    const originalPrice = numericPrice(product.price);
+    const salePrice = discountedPrice(product);
+    const priceClass = variant === "dialog" ? "dialog-price" : "product-price";
+
+    if (discount > 0 && originalPrice !== null) {
+      return `
+        <div class="price-stack price-stack--${variant}">
+          <span class="price-promo">PROMOCIÓN · ${discount}% OFF</span>
+          <span class="price-original">Antes: ${formatPrice(originalPrice)}</span>
+          <span class="${priceClass}">${formatPrice(salePrice)}</span>
+        </div>
+      `;
+    }
+
+    return `<div class="price-stack price-stack--${variant}"><span class="${priceClass}">${formatPrice(product.price)}</span></div>`;
+  }
+
   function numericPrice(value) {
     if (typeof value === "number" && Number.isFinite(value)) return value;
     const digits = String(value ?? "").replace(/[^\d-]/g, "");
@@ -145,6 +174,7 @@
       filename: String(field(row, "Nombre Archivo")).trim(),
       state: String(field(row, "Estado")).trim(),
       price: field(row, "Precio"),
+      discount: String(field(row, "Descuento")).trim(),
       category: String(field(row, "Categoria")).trim(),
       available: String(field(row, "Disponible")).trim()
     })).filter((product) => product.name);
@@ -217,7 +247,7 @@
     const filtered = products.filter((product) => {
       if (isSold(product)) return false;
       const inCategory = selectedCategory === "Todos" || product.category === selectedCategory;
-      const price = numericPrice(product.price);
+      const price = discountedPrice(product);
       const inPriceRange = (minPrice === null && maxPrice === null) ||
         (price !== null && (minPrice === null || price >= minPrice) && (maxPrice === null || price <= maxPrice));
       const searchable = normalize([
@@ -228,8 +258,8 @@
     const sort = elements.sort.value;
     if (sort === "price-asc" || sort === "price-desc") {
       filtered.sort((a, b) => {
-        const priceA = numericPrice(a.price) ?? 0;
-        const priceB = numericPrice(b.price) ?? 0;
+        const priceA = discountedPrice(a) ?? 0;
+        const priceB = discountedPrice(b) ?? 0;
         return sort === "price-asc" ? priceA - priceB : priceB - priceA;
       });
     } else if (sort === "name") {
@@ -314,10 +344,13 @@
       ? `<div class="dialog-image-wrap${sold ? " is-sold" : ""}"><img class="dialog-image" src="${imagePath(product.filename)}" alt="${escapeHtml(product.name)}">${sold ? '<span class="sold-banner">VENDIDO</span>' : ""}</div>`
       : `<div class="dialog-image-wrap${sold ? " is-sold" : ""}">${sold ? '<span class="sold-banner">VENDIDO</span>' : ""}</div>`;
     const description = product.description || "Sin descripcion adicional.";
+    const discount = discountPercent(product);
+    const salePrice = discountedPrice(product);
     const whatsappMessage = [
       "Hola, estoy interesado en este producto:",
       `Producto: ${product.name}`,
-      `Precio: ${formatPrice(product.price)}`,
+      `Precio${discount ? " promocional" : ""}: ${formatPrice(salePrice)}`,
+      ...(discount ? [`Precio original: ${formatPrice(product.price)}`, `Descuento: ${discount}%`] : []),
       `Descripcion: ${description}`
     ].join("\n");
     const whatsappUrl = `https://wa.me/573143826784?text=${encodeURIComponent(whatsappMessage)}`;
@@ -326,7 +359,7 @@
       <div class="dialog-details">
         <p class="dialog-category">${escapeHtml(product.category || "Articulo")}</p>
         <h2 id="dialogTitle">${escapeHtml(product.name)}</h2>
-        <p class="dialog-price">${escapeHtml(formatPrice(product.price))}</p>
+        ${priceMarkup(product, "dialog")}
         <p class="detail-label">Descripcion</p>
         <p class="dialog-description">${escapeHtml(description)}</p>
         <p class="detail-label">Estado</p>
@@ -359,7 +392,7 @@
           <p class="product-description">${escapeHtml(product.description || "Consulta los detalles del producto.")}</p>
           <div class="product-meta">
             <span class="product-state" title="${escapeHtml(product.state || "Estado por confirmar")}">${escapeHtml(product.state || "Estado por confirmar")}</span>
-            <span class="product-price">${escapeHtml(formatPrice(product.price))}</span>
+            ${priceMarkup(product, "card")}
           </div>
           <button class="details-button" type="button" data-product-id="${product.id}">
             Ver detalles <span aria-hidden="true">↗</span>
@@ -384,7 +417,7 @@
     setLoading();
     try {
       products = readRows(csvText);
-      priceValues = [...new Set(products.map((product) => numericPrice(product.price))
+      priceValues = [...new Set(products.map((product) => discountedPrice(product))
         .filter((price) => price !== null))].sort((a, b) => a - b);
       selectedCategory = "Todos";
       elements.search.value = "";

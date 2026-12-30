@@ -761,15 +761,16 @@ a {
 
 .product-meta {
   display: flex;
-  min-height: 27px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
+  min-height: 54px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
   margin-bottom: 12px;
 }
 
 .product-state {
-  max-width: 65%;
+  max-width: 100%;
+  align-self: flex-start;
   overflow: hidden;
   padding: 5px 8px;
   border-radius: 5px;
@@ -787,6 +788,32 @@ a {
   font-weight: 750;
   letter-spacing: -.04em;
   white-space: nowrap;
+}
+
+.price-stack {
+  display: grid;
+  gap: 2px;
+}
+
+.price-stack--card {
+  justify-items: end;
+}
+
+.price-promo {
+  color: #a64f3e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.price-original {
+  color: #7d877f;
+  font-size: 10px;
+  line-height: 1.3;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
 .details-button {
@@ -1009,11 +1036,25 @@ a {
 }
 
 .dialog-price {
-  margin: 0 0 22px;
+  margin: 0;
   color: var(--green);
   font-size: 23px;
   font-weight: 750;
   letter-spacing: -.04em;
+}
+
+.price-stack--dialog {
+  justify-items: start;
+  margin-bottom: 22px;
+}
+
+.price-stack--dialog .price-promo {
+  margin-bottom: 2px;
+  font-size: 10px;
+}
+
+.price-stack--dialog .price-original {
+  font-size: 12px;
 }
 
 .detail-label {
@@ -1196,8 +1237,16 @@ a {
     font-size: 12px;
   }
 
+  .price-promo {
+    font-size: 8px;
+  }
+
+  .price-original {
+    font-size: 9px;
+  }
+
   .product-state {
-    max-width: 60%;
+    max-width: 100%;
     font-size: 8px;
   }
 
